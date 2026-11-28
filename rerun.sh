@@ -33,14 +33,14 @@ echo "SpliceAI and CADD scores $(state $HAVE_CMP); raw SpliceAI $(state $HAVE_RA
 # name | script and arguments | needs: none, or a comma-separated list of cmp (precomputed SpliceAI and CADD),
 # raw (raw SpliceAI) and svdb (SpliceVarDB classes)
 STEPS=(
-  "literature_recovery|scripts/analysis/literature_recovery.py|none"
   "S11_reference_scores|scripts/analysis/S11_reference_scores.py|none"
-  "A6_splicevardb|scripts/analysis/A6_splicevardb.py|cmp,svdb"
   "S11_prior|scripts/analysis/S11_prior.py|cmp"
   "Q1_pooled_comparison|scripts/analysis/Q1_pooled_comparison.py|cmp"
   "P1_inputs_baselines_ablations|scripts/analysis/P1_inputs_baselines_ablations.py|cmp"
   "P2_importance_within_gene|scripts/analysis/P2_importance_within_gene.py|cmp"
   "S15_lower_bound_prior|scripts/analysis/S15_lower_bound_prior.py|cmp,raw"
+  "literature_recovery|scripts/analysis/literature_recovery.py|none"      # reads S15's PP3 threshold
+  "A6_splicevardb|scripts/analysis/A6_splicevardb.py|cmp,svdb"            # reads S15's PP3 threshold
   "figures_1_to_3|scripts/figures/make_figs_gm.py|none"
   "figure_4|scripts/figures/make_fig4_gm.py|none"
   "figure_S1|scripts/figures/make_figS1_design.py|none"

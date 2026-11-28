@@ -7,7 +7,8 @@ The SpliceVarDB set consists of assay records; variants are analysed once each (
   * strict endpoint: splice-altering against normal (12,731 variants: 8,015 against 4,716); broad
     endpoint: splice-altering or low-frequency against normal (22,274: 17,558 against 4,716);
   * pooled and within-region auPRC for MetaSplice v2.0, SpliceAI and CADD, with paired differences;
-    sensitivity and false-positive rate at scores 0.1, 0.2 and 0.5;
+    sensitivity and false-positive rate at the candidate rule's PP3 threshold (the PP3 Supporting threshold
+    derived by S15_lower_bound_prior.py, read from results/S15_thresholds.tsv);
   * secondary: the assay records by source, with a variant-clustered bootstrap.
 The Deep Intronic rows are accompanied by the deep-intronic sensitivity set (common.deep_intronic_sensitivity).
 SpliceVarDB measures splicing, not pathogenicity.
@@ -20,10 +21,9 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score
 from common import (OUT, REGIONS, ROOT, Tee, add_comparators, auprc, boot_ci, deep_intronic_sensitivity, in_training,
-                    load_splicevardb, paired_boot_diff, score, variant_key)
+                    load_splicevardb, paired_boot_diff, pp3_threshold, score, variant_key)
 
 COMPARATORS = [("MetaSplice v2.0", "MetaSplice"), ("SpliceAI", "spliceai_max"), ("CADD v1.7", "cadd_phred")]
-THRESHOLDS = (0.1, 0.2, 0.5)
 EXPECTED = {"strict": (12731, 8015, 4716), "broad": (22274, 17558, 4716)}       # recorded (n, positive, negative)
 
 
@@ -165,17 +165,16 @@ def main():
 
     sa, nm, lf = (prim[prim.svdb_classes == c] for c in ["Splice-altering", "Normal", "Low-frequency splice-altering"])
     out("\n" + "=" * 88)
-    out("OPERATING POINTS (MetaSplice v2.0 score)")
+    t = pp3_threshold()
+    out(f"OPERATING POINT (MetaSplice v2.0 score >= the PP3 threshold, {t!r})")
     out("=" * 88)
-    out(f"   {'threshold':>9}{'sens (SA)':>13}{'sens (low-freq)':>18}{'FPR (normal)':>15}")
-    for t in THRESHOLDS:
-        out(f"   {t:>9}{(sa.MetaSplice >= t).mean():>12.1%}{(lf.MetaSplice >= t).mean():>17.1%}{(nm.MetaSplice >= t).mean():>14.1%}")
+    at = lambda d: f"{int((d.MetaSplice >= t).sum()):,}/{len(d):,} ({(d.MetaSplice >= t).mean():.1%})"
+    out(f"  all regions: sensitivity (splice-altering) {at(sa)}; sensitivity (low-frequency) {at(lf)}; "
+        f"false-positive rate (normal) {at(nm)}")
     for name, sel in [("Deep Intronic", lambda d: d.region == "Deep Intronic"),
                       ("Deep Intronic, sensitivity set", deep_intronic_sensitivity)]:
         dsa, dnm = sa[sel(sa).values], nm[sel(nm).values]
-        out(f"\n  {name} only (n={len(dsa)} splice-altering, {len(dnm)} normal):")
-        for t in THRESHOLDS:
-            out(f"   {t:>9}{(dsa.MetaSplice >= t).mean():>12.1%}{'':>17}{(dnm.MetaSplice >= t).mean():>14.1%}")
+        out(f"  {name}: sensitivity (splice-altering) {at(dsa)}; false-positive rate (normal) {at(dnm)}")
 
     out("\n" + "=" * 88)
     out("SECONDARY: BY ASSAY SOURCE (assay records, variant-clustered bootstrap)")
@@ -183,11 +182,11 @@ def main():
     ms = uni.set_index("k").MetaSplice
     r = rec[rec.svdb_class == "Splice-altering"].copy()
     r["ms"] = r.k.map(ms)
-    out(f"  {'assay source':<14}{'records':>9}{'variants':>10}{'sens@0.1':>11}{'95% CI':>20}")
+    out(f"  {'assay source':<14}{'records':>9}{'variants':>10}{'sens@PP3':>11}{'95% CI':>20}")
     for src, sub in r.groupby("dataset"):
         if len(sub) < 25:
             continue
-        est, lo, hi = cluster_boot_prop(sub.ms.values, sub.k.values, 0.1)
+        est, lo, hi = cluster_boot_prop(sub.ms.values, sub.k.values, t)
         out(f"  {src:<14}{len(sub):>9,}{sub.k.nunique():>10,}{est:>10.1%}   [{lo:5.1%}, {hi:5.1%}]")
     sr = rec[rec.svdb_class.isin(["Splice-altering", "Normal"])].copy()
     sr["ms"] = sr.k.map(ms)
@@ -200,7 +199,7 @@ def main():
     out("ASSAY-DISCORDANT VARIANTS (excluded from the primary analysis)")
     out("=" * 88)
     out(f"{len(dis)} SNVs were called splice-altering by one assay and low-frequency splice-altering by another.")
-    out(f"  MetaSplice v2.0 >= 0.1: {(dis.MetaSplice >= 0.1).mean():.1%} ({int((dis.MetaSplice >= 0.1).sum())}/{len(dis)})")
+    out(f"  MetaSplice v2.0 >= the PP3 threshold: {(dis.MetaSplice >= t).mean():.1%} ({int((dis.MetaSplice >= t).sum())}/{len(dis)})")
     out(f"  dataset pairs: {dis.datasets.value_counts().to_dict()}")
     out(f"  by region: {dis.region.value_counts().to_dict()}")
     out.close()

@@ -131,30 +131,19 @@ N=22,274  positive=17,558  negative=4,716  prevalence=78.8% (equals the recorded
     Deep Intronic, sensitivity set   vs CADD v1.7  N= 4,375  diff -0.0136  [-0.0284, +0.0022]
 
 ========================================================================================
-OPERATING POINTS (MetaSplice v2.0 score)
+OPERATING POINT (MetaSplice v2.0 score >= the PP3 threshold, 0.18199042622032935)
 ========================================================================================
-   threshold    sens (SA)   sens (low-freq)   FPR (normal)
-         0.1       92.8%            21.9%          1.2%
-         0.2       91.5%            21.3%          1.0%
-         0.5       89.0%            20.0%          0.7%
-
-  Deep Intronic only (n=273 splice-altering, 1884 normal):
-         0.1       66.7%                           0.3%
-         0.2       62.3%                           0.2%
-         0.5       48.0%                           0.2%
-
-  Deep Intronic, sensitivity set only (n=163 splice-altering, 1683 normal):
-         0.1       66.9%                           0.2%
-         0.2       62.0%                           0.2%
-         0.5       50.9%                           0.1%
+  all regions: sensitivity (splice-altering) 7,339/8,015 (91.6%); sensitivity (low-frequency) 2,041/9,543 (21.4%); false-positive rate (normal) 49/4,716 (1.0%)
+  Deep Intronic: sensitivity (splice-altering) 171/273 (62.6%); false-positive rate (normal) 4/1,884 (0.2%)
+  Deep Intronic, sensitivity set: sensitivity (splice-altering) 102/163 (62.6%); false-positive rate (normal) 3/1,683 (0.2%)
 
 ========================================================================================
 SECONDARY: BY ASSAY SOURCE (assay records, variant-clustered bootstrap)
 ========================================================================================
-  assay source    records  variants   sens@0.1              95% CI
-  MFASS               611       611     59.7%   [55.5%, 63.5%]
-  MiSplice            898       898     99.6%   [99.0%, 99.9%]
-  SAVNet            7,091     7,091     95.3%   [94.9%, 95.9%]
+  assay source    records  variants   sens@PP3              95% CI
+  MFASS               611       611     55.0%   [50.9%, 58.9%]
+  MiSplice            898       898     99.4%   [98.9%, 99.9%]
+  SAVNet            7,091     7,091     94.4%   [93.9%, 95.0%]
 
   Record-level strict auPRC, variant-clustered CI: 0.9937 [0.9928, 0.9945] (N=13,325 records, 12,771 variants); reported for completeness, the primary analysis is variant level.
 
@@ -162,6 +151,6 @@ SECONDARY: BY ASSAY SOURCE (assay records, variant-clustered bootstrap)
 ASSAY-DISCORDANT VARIANTS (excluded from the primary analysis)
 ========================================================================================
 40 SNVs were called splice-altering by one assay and low-frequency splice-altering by another.
-  MetaSplice v2.0 >= 0.1: 100.0% (40/40)
+  MetaSplice v2.0 >= the PP3 threshold: 100.0% (40/40)
   dataset pairs: {'MiSplice|SAVNet': 39, 'MFASS|SAVNet': 1}
   by region: {'Canonical Acceptor Site': 29, 'Canonical Donor Site': 10, 'Acceptor Region': 1}

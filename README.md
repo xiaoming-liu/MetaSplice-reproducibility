@@ -5,6 +5,20 @@ variants outside the canonical splice sites*. `MANIFEST.md` maps each result in 
 produces it and the file that holds it. MetaSplice itself (scorer, Docker image, data bundle) is at
 https://github.com/xiaoming-liu/MetaSplice.
 
+## Changes in release 2.0.3
+
+- **Recovery at the PP3 threshold.** `scripts/analysis/literature_recovery.py` and `scripts/analysis/A6_splicevardb.py`
+  now report how many splice-altering variants (and, for SpliceVarDB, normal variants) score at or above the candidate
+  rule's PP3 threshold (0.182, the PP3 Supporting threshold that `S15_lower_bound_prior.py` derives, read from
+  `results/S15_thresholds.tsv`). They previously used the cutoffs 0.1, 0.2 and 0.5, which were the operating points of
+  MetaSplice version 1. Both scripts now run after S15 in `rerun.sh`. Literature set: 631 of 697 variants (90.5%) at
+  or above the threshold. SpliceVarDB: 91.6% of splice-altering and 1.0% of normal variants.
+- `S15_lower_bound_prior.py` no longer reports the remaining VUS's score shares at 0.1, 0.2 and 0.5. All its other
+  results are unchanged.
+- **Figures.** The literature panel moved from Figure 3C to Figure 4C and is drawn at the PP3 threshold. Figures 1 and
+  2 are unchanged.
+- The model, its scores, the data tables and every other result of release 2.0.2 are unchanged.
+
 ## Changes in release 2.0.2
 
 - **Calibration at a lower bound on the prior.** The PP3/BP4 thresholds are now derived at a lower bound on the prior
@@ -145,26 +159,31 @@ four cohorts", the four calibration cohorts now defined in `V11_spliceai_raw.py`
 
 ## Verification
 
-Checked on 2026-11-26 in clean copies of this package:
+Release 2.0.3 was checked on 2026-11-28 in a clean copy of this package:
 
 - **Without SpliceAI or CADD scores.** In a copy without `data/`, `get_data.py` unpacked the release archive, and all
   23 data files matched `MD5SUMS`. `rerun.sh` then ran in under a minute: the literature set, the gnomAD reference
   scores, Figures 1–4 and S1, and the 15 unit tests (all passed). It listed the other six analyses as skipped. Every
   file still matched `MD5SUMS` afterwards. In our environment the figures were byte-identical to the manuscript's;
   elsewhere fonts and rendering can differ.
+- **Every analysis.** With the comparator scores and SpliceVarDB classes in place (the original files, matching
+  `scripts/comparators/originals.md5`), `rerun.sh` ran every analysis in 29 minutes. The results and figures it wrote
+  are byte-identical to the stored ones, except for provenance lines in four files: the paths of the two ClinVar
+  summaries (same md5s) in the logs of P1, P2 and S15, and the creation time in `S11_prior_frozen.json`. No value
+  differs.
+
+The scripts that rebuild the comparator scores and the SpliceVarDB classes, and S15a, are unchanged since release
+2.0.2, which was checked on 2026-11-26 as follows:
+
 - **Comparator scores rebuilt.** `lookup_comparators.py` ran on our copies of the SpliceAI and CADD files in 15
   minutes, and the three files it rebuilds match the originals' md5s. In a fresh copy, `run_spliceai_raw.py
   --check-only` then passed the installation checks of V11, V11b and V11c (500 variants each). With V11's and V11b's
   output copied from the originals, a full run of V11c rebuilt its file with the original md5. V11 and V11b were not
-  rerun in full for this release. Their scripts changed only in descriptions and messages, and in V11's cohort
+  rerun in full for release 2.0.2. Their scripts changed only in descriptions and messages, and in V11's cohort
   definition, which now sits in V11 itself and gives the same 37,251 variants. In release 2.0.1's check,
   `run_spliceai_raw.py` rebuilt all three raw-score files in 4.5 hours, each matching its original md5.
 - **SpliceVarDB classes restored.** `restore_splicevardb.py`, given the three source files, restored both SpliceVarDB
   tables exactly (md5) in 3 seconds.
-- **Every analysis.** With these inputs in place, `rerun.sh` ran every analysis in 29 minutes. The results and figures
-  it wrote are byte-identical to the stored ones, except for provenance lines in four files: the paths of the two
-  ClinVar summaries (same md5s) in the logs of P1, P2 and S15, and the creation time in `S11_prior_frozen.json`. No
-  value differs.
 - **The prior's population.** `S15a_prior_population.py`, run on the raw gnomAD and ClinVar inputs in 9 minutes with
   12 processes, rebuilt `data/v2_gnomad_eligible_clinvar.csv` byte-identically. Its log differs from the stored one
   only in the per-chromosome run times.

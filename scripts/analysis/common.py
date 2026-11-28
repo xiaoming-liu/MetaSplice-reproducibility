@@ -221,6 +221,16 @@ def load_test(subset="strict"):
     return t.reset_index(drop=True)
 
 
+def pp3_threshold():
+    """The candidate rule's PP3 threshold: MetaSplice's PP3 Supporting threshold for variants with >= 1 review star
+    at the lower bound on the prior, read from results/S15_thresholds.tsv (S15_lower_bound_prior.py)."""
+    t = pd.read_csv(f"{OUT}/results/S15_thresholds.tsv", sep="\t", float_precision="round_trip")   # exact value
+    v = t[(t.tool == "MetaSplice") & (t.cohort == ">= 1 star") & (t.level == "PP3_Supporting")].score_threshold.unique()
+    if len(v) != 1 or pd.isna(v[0]):
+        raise ValueError(f"results/S15_thresholds.tsv: expected one MetaSplice PP3 Supporting threshold, found {v}")
+    return float(v[0])
+
+
 def load_literature():
     """Literature-confirmed splice-altering variants (all splice-altering with experimental support, label 1; no
     clinical classification; the curated set lifted to GRCh38, eligible; V02), less any variant in the training data."""

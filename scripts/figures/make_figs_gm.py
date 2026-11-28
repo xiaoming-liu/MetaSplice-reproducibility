@@ -3,7 +3,7 @@ labels.
 
   Figure 1  discrimination on the temporal test set        Q1_pooled_pr_curves.tsv, Q1_pooled_comparison.tsv
   Figure 2  determinants of MetaSplice performance         P1_..._pooled.tsv, P2_..._pooled.tsv, Q1_pooled_comparison.tsv
-  Figure 3  measured splicing and literature-confirmed     A6_splicevardb.txt, literature_recovery.txt
+  Figure 3  measured splicing (SpliceVarDB)                A6_splicevardb.txt
 
 Writes Figure{1,2,3}.pdf and .png.
 """
@@ -186,22 +186,11 @@ def parse_a6():
     return out
 
 
-def parse_literature():
-    rows = {}
-    for line in open(os.path.join(RES, "literature_recovery.txt")):
-        m = re.match(r"\s{2}(\S.*?)\s{2,}(\d+)\s+(\d+) \(\s*([\d.]+)%\)\s+(\d+) \(\s*([\d.]+)%\)\s+(\d+) \(\s*([\d.]+)%\)", line)
-        if m:
-            rows[m.group(1)] = (int(m.group(2)), float(m.group(4)), float(m.group(6)), float(m.group(8)))
-    assert len(rows) == 9 and rows["all regions"][0] == 697, rows
-    return rows
-
-
 def figure3():
     a6 = parse_a6()
-    lit = parse_literature()
     regs = ["Canonical Acceptor Site", "Donor Region", "Acceptor Region", "PPT Region", "Branch Point Region",
             "Deep Intronic", "Deep Intronic, sensitivity set"]
-    fig, axes = plt.subplots(1, 3, figsize=(7.4, 2.7), gridspec_kw={"wspace": 0.38})
+    fig, axes = plt.subplots(1, 2, figsize=(4.9, 2.7), gridspec_kw={"wspace": 0.38})
     for ax, key, ylab, letter in [(axes[0], "auprc", "Within-region auPRC", "A"),
                                   (axes[1], "auroc", "Within-region AUROC", "B")]:
         x = np.arange(len(regs))
@@ -214,20 +203,6 @@ def figure3():
             ax.axhline(0.5, color=MUTED, lw=0.6, ls=":")
         panel(ax, letter)
     axes[0].legend(loc="lower center", bbox_to_anchor=(0.58, 1.02), fontsize=6, handlelength=1, ncol=3)
-    ax = axes[2]
-    lregs = ["all regions", "Canonical Donor Site", "Canonical Acceptor Site", "Donor Region", "Acceptor Region",
-             "PPT Region", "Branch Point Region", "Deep Intronic", "Deep Intronic, sensitivity set"]
-    x = np.arange(len(lregs))
-    for k, (thr, c) in enumerate([("0.1", "#9ecae1"), ("0.2", "#56B4E9"), ("0.5", COL["MetaSplice"])]):
-        ax.bar(x + (k - 1) * 0.26, [lit[r][1 + k] for r in lregs], width=0.26, color=c, label=f"score ≥ {thr}")
-    ax.set_xticks(x)
-    ax.set_xticklabels([("All" if r == "all regions" else LABEL[r].replace("\n", " ")) + f" ({lit[r][0]})"
-                        for r in lregs], rotation=40, ha="right")
-    ax.set_ylim(0, 100); ax.set_ylabel("Literature variants recovered (%)")
-    ax.legend(loc="lower center", bbox_to_anchor=(0.6, 1.02), fontsize=6, handlelength=1, ncol=3, columnspacing=0.8)
-    ax.grid(axis="y", color=GRID, lw=0.4); ax.set_axisbelow(True)
-    ax.tick_params(axis="x", labelsize=6)
-    panel(ax, "C")
     save(fig, "Figure3")
 
 

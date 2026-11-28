@@ -1,5 +1,7 @@
 """Figure 4 of the manuscript: ACMG/AMP evidence from MetaSplice scores at the lower bound on the prior, read from
-results/S15_pooled.tsv and S15_thresholds.tsv (S15_lower_bound_prior.py). Writes Figure4.pdf and .png.
+results/S15_pooled.tsv and S15_thresholds.tsv (S15_lower_bound_prior.py; panels A and B), and the literature-confirmed
+splice-altering variants at or above the candidate rule's PP3 threshold, read from results/literature_recovery.txt
+(literature_recovery.py; panel C). Writes Figure4.pdf and .png.
 """
 import os, re
 import numpy as np
@@ -42,6 +44,17 @@ def save(fig, name):
     print("wrote", name)
 
 
+def parse_literature():
+    """{subset: (n, recovered, percent)} from results/literature_recovery.txt."""
+    rows = {}
+    for line in open(os.path.join(RES, "literature_recovery.txt")):
+        m = re.match(r"\s{2}(\S.*?)\s{2,}(\d+)\s+(\d+) \(\s*([\d.]+)%\)\s*$", line)
+        if m:
+            rows[m.group(1)] = (int(m.group(2)), int(m.group(3)), float(m.group(4)))
+    assert len(rows) == 9 and rows["all regions"][0] == 697, rows
+    return rows
+
+
 def fig4():
     q = tsv("S15_pooled.tsv")
     thr = tsv("S15_thresholds.tsv")
@@ -55,9 +68,9 @@ def fig4():
     names = {"PP3_Moderate": f"PP3 Moderate (\u2265 {t['PP3_Moderate']:.3f})",
              "PP3_Supporting": f"PP3 Supporting ({t['PP3_Supporting']:.3f} to {t['PP3_Moderate']:.3f})",
              "BP4_Supporting": f"BP4 Supporting (\u2264 {t['BP4_Supporting']:.5f})"}
-    fig = plt.figure(figsize=(7.2, 2.9))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.25], wspace=0.75)
-    ax = fig.add_subplot(gs[0])
+    fig = plt.figure(figsize=(7.2, 5.3))
+    gs = fig.add_gridspec(2, 2, width_ratios=[1.0, 1.25], height_ratios=[2.9, 1.8], wspace=0.75, hspace=0.5)
+    ax = fig.add_subplot(gs[0, 0])
     ys = np.arange(len(order))[::-1]
     for y, code in zip(ys, order):
         r = lv.loc[code]
@@ -72,7 +85,7 @@ def fig4():
     ax.set_xlabel("Interval likelihood ratio (exact 95% CI)")
     panel(ax, "A")
 
-    ax = fig.add_subplot(gs[1])
+    ax = fig.add_subplot(gs[0, 1])
     rule = q[q.section == "rule"]
     groups = []
     for cohort, cl in [("calibration cohort, >= 1 star", "Calibration cohort"), ("resolved VUS, >= 1 star", "Resolved VUS")]:
@@ -114,6 +127,29 @@ def fig4():
     ax.set_ylim(ys[-1] - 0.6, ys[0] + 1.3)
     ax.spines["left"].set_visible(False); ax.tick_params(axis="y", length=0)
     ax.text(-0.30, 1.04, "B", transform=ax.transAxes, fontsize=9, fontweight="bold", color=INK, va="bottom")
+
+    ax = fig.add_subplot(gs[1, :])
+    lit = parse_literature()
+    lregs = ["all regions", "Canonical Donor Site", "Canonical Acceptor Site", "Donor Region", "Acceptor Region",
+             "PPT Region", "Branch Point Region", "Deep Intronic", "Deep Intronic, sensitivity set"]
+    x = np.arange(len(lregs))
+    pct = [lit[r][2] for r in lregs]
+    ax.bar(x, pct, width=0.55, color=COL["MetaSplice"])
+    for xx, r in zip(x, lregs):
+        n, k, p = lit[r]
+        ax.text(xx, p + 2, f"{p:.1f}%", ha="center", va="bottom", fontsize=5.6, color=INK)
+    ax.set_xticks(x)
+    short = {"all regions": "All", "Canonical Donor Site": "Canonical\ndonor", "Canonical Acceptor Site": "Canonical\nacceptor",
+             "Donor Region": "Donor\nregion", "Acceptor Region": "Acceptor\nregion", "PPT Region": "PPT\nregion",
+             "Branch Point Region": "Branch-point\nregion", "Deep Intronic": "Deep\nintronic",
+             "Deep Intronic, sensitivity set": "Deep intronic,\nsensitivity set"}
+    ax.set_xticklabels([f"{short[r]}\n(n={lit[r][0]})" for r in lregs], fontsize=6)
+    ax.set_xlim(-0.6, len(lregs) - 0.4)
+    ax.set_ylim(0, 110); ax.set_yticks([0, 25, 50, 75, 100])
+    ax.set_ylabel(f"Scoring \u2265 {t['PP3_Supporting']:.3f} (%)")
+    ax.grid(axis="y", color=GRID, lw=0.4); ax.set_axisbelow(True)
+    ax.tick_params(axis="x", length=0)
+    ax.text(-0.075, 1.04, "C", transform=ax.transAxes, fontsize=9, fontweight="bold", color=INK, va="bottom")
     save(fig, "Figure4")
 
 

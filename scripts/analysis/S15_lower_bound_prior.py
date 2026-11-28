@@ -23,7 +23,7 @@ non-canonical intronic variants, and the resulting PP3/BP4 rule on the pooled te
    SpliceAI rule (>= 0.2 / <= 0.1; Walker et al. 2023) with raw SpliceAI scores (first record, and all genes) and
    precomputed masked scores, with paired bootstrap differences (class-stratified and gene-clustered, 1,000
    iterations, seed 42); the remaining VUS (uncertain or conflicting on 2026-04-15, not P/LP or B/LB in the pooled set):
-   MetaSplice score shares and the codes of each rule.
+   the codes of each rule.
 4. Population: the share of the uniform gnomAD reference given each code (gene-matched fold score and full model), the
    rule's likelihood ratios with the reference as the benign denominator, and the rule within each region against the
    region's own bound.
@@ -307,9 +307,6 @@ def main():
         raise SystemExit(f"remaining VUS {len(rem):,}; recorded {N_REMAINING_VUS:,}")
     rem = add_raw(rem, raw)
     log(f"\n  3c. Remaining VUS (n={len(rem):,}; no labels)")
-    s = rem.MetaSplice.values
-    log(f"    MetaSplice >= 0.1 {np.mean(s >= 0.1):6.1%}   >= 0.2 {np.mean(s >= 0.2):6.1%}   >= 0.5 {np.mean(s >= 0.5):6.1%}")
-    tsv += [dict(section="remaining VUS shares", threshold=t, share=float(np.mean(s >= t)), n=len(rem)) for t in (0.1, 0.2, 0.5)]
     for rule, cc in rule_codes(rem, t_pp3, t_bp4).items():
         k = {x: int((cc == x).sum()) for x in ("PP3", "BP4", "")}
         log(f"    {rule:<28} PP3 {k['PP3']:>7,} ({k['PP3'] / len(rem):5.1%})   BP4 {k['BP4']:>7,} ({k['BP4'] / len(rem):5.1%})   "

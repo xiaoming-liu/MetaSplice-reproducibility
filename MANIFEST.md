@@ -27,15 +27,15 @@ Bootstrap CIs use fixed seeds, so reruns give the same values.
 | Single inputs (Pangolin 0.856, SpliceTransformer 0.717, no other above 0.281), baselines, and MetaSplice's gains (0.060 over Pangolin, 0.037 and 0.061 over the baselines; 0.120 at deep intronic positions) (Figure 2A; Table S6) | `python scripts/analysis/P1_inputs_baselines_ablations.py` | cmp | `results/P1_inputs_baselines_ablations_pooled.txt`, `.tsv` |
 | Ablations: gene-level (0.011), DANN and GPN-MSA (0.004), both (0.009); both, retrained gene-disjoint (0.903; 0.150 above SpliceAI) (Figure 2A; Table S7) | `python scripts/analysis/P1_inputs_baselines_ablations.py` | cmp | `results/P1_inputs_baselines_ablations_pooled.txt`, `.tsv` |
 | Within-gene concordance in 353 genes (19,975 pairs): 0.990, 0.982, 0.878, and the differences (Figure 2C) | `python scripts/analysis/P2_importance_within_gene.py` | cmp | `results/P2_importance_within_gene_pooled.txt`, `.tsv` |
-| Literature set: 640 of 697 (91.8%) at ≥ 0.1; 101 of 130 deep intronic (Figure 3C) | `python scripts/analysis/literature_recovery.py` | — | `results/literature_recovery.txt` |
-| SpliceVarDB: 22,274 variants after removing 40 assay-discordant ones; 8,015 splice-altering and 4,716 normal; auPRC 0.993, 0.985, 0.981; 92.8% detected at 0.1 with a 1.2% false-positive rate; within-region differences; broad endpoint (Figure 3A–B; Table S8) | `python scripts/analysis/A6_splicevardb.py` | cmp, svdb | `results/A6_splicevardb.txt` |
+| Literature set at the PP3 threshold (0.182): 631 of 697 (90.5%); 96 of 130 deep intronic (73.8%) (Figure 4C) | `python scripts/analysis/literature_recovery.py` | — | `results/literature_recovery.txt` |
+| SpliceVarDB: 22,274 variants after removing 40 assay-discordant ones; 8,015 splice-altering and 4,716 normal; auPRC 0.993, 0.985, 0.981; at the PP3 threshold (0.182), 91.6% detected with a 1.0% false-positive rate, and 62.6% with 0.2% in the deep intronic region; within-region differences; broad endpoint (Figure 3A–B; Table S8) | `python scripts/analysis/A6_splicevardb.py` | cmp, svdb | `results/A6_splicevardb.txt` |
 | Training calibration cohort: 294,612 variants with ≥ 1 review star (3,018 P/LP) | `python scripts/analysis/S15_lower_bound_prior.py` | cmp, raw | `results/S15_lower_bound_prior.txt` (section 2) |
 | Lower bound on the prior: 1,099 of 81,116,352 rare intronic gnomAD SNVs in the calibration's regions and genes (1.35 × 10⁻⁵); required likelihood ratios 9.34, 87.3, 7,613 and 5.8 × 10⁷ | `python scripts/analysis/S15a_prior_population.py`, then `python scripts/analysis/S15_lower_bound_prior.py` | build, cmp (S15a); cmp, raw (S15) | `results/S15a_prior_population.txt`, `results/S15_lower_bound_prior.txt` (section 1), `results/S15_pooled.tsv` |
 | Derived thresholds: MetaSplice PP3 ≥ 0.182 (Supporting) and ≥ 0.794 (Moderate), BP4 ≤ 0.00071; SpliceAI 0.35 and 0.63; all review statuses (Table S3) | `python scripts/analysis/S15_lower_bound_prior.py` | cmp, raw | `results/S15_thresholds.tsv`, `results/S15_lower_bound_prior.txt` (section 2) |
-| Interval likelihood ratios in the test set's calibration cohort: PP3 Moderate 628, PP3 Supporting 31.1, BP4 Supporting 0.0202, with exact CIs (Figure 4A; Table S9a) | `python scripts/analysis/S15_lower_bound_prior.py` | cmp, raw | `results/S15_lower_bound_prior.txt` (3a), `results/S15_pooled.tsv` (levels) |
+| Interval likelihood ratios in the test-set calibration cohort: PP3 Moderate 628, PP3 Supporting 31.1, BP4 Supporting 0.0202, with exact CIs (Figure 4A; Table S9a) | `python scripts/analysis/S15_lower_bound_prior.py` | cmp, raw | `results/S15_lower_bound_prior.txt` (3a), `results/S15_pooled.tsv` (levels) |
 | Candidate rule against the ClinGen SpliceAI rule in 37,841 variants (578 P/LP): PP3 92.2% and 0.44%, BP4 77.1% and 1.6%, against 90.7%, 4.44%, 88.5% and 6.7%; differences with CIs; rule likelihood ratios 208 and 0.0202; SpliceAI rule 20.4, BP4 upper limit 0.1074 against 0.1071 (Figure 4B; Table 1; Tables S9b–c) | `python scripts/analysis/S15_lower_bound_prior.py` | cmp, raw | `results/S15_lower_bound_prior.txt` (3b), `results/S15_pooled.tsv` (rule, rule difference) |
 | Resolved VUS (859: 153 P/LP, 706 B/LB): PP3 for 15 (2.1%) against 220 (31.2%) later-B/LB, difference 29.0 points; BP4 for no later-P/LP against 8 (5.2%) (Table 1) | `python scripts/analysis/S15_lower_bound_prior.py` | cmp, raw | `results/S15_lower_bound_prior.txt` (3b), `results/S15_pooled.tsv` |
-| Remaining VUS (60,776): PP3 30.4%, BP4 26.5%, neither 43.1%, against 38.7%, 51.3% and 10.0%; MetaSplice ≥ 0.1, 0.2 and 0.5: 33.1%, 30.0% and 25.1% (Table S10) | `python scripts/analysis/S15_lower_bound_prior.py` | cmp, raw | `results/S15_lower_bound_prior.txt` (3c), `results/S15_pooled.tsv` |
+| Remaining VUS (60,776): PP3 30.4%, BP4 26.5%, neither 43.1%, against 38.7%, 51.3% and 10.0% (Table S10) | `python scripts/analysis/S15_lower_bound_prior.py` | cmp, raw | `results/S15_lower_bound_prior.txt` (3c), `results/S15_pooled.tsv` |
 
 Percentages and differences in the text that do not appear in a result file are arithmetic on the listed values.
 Examples, from the region counts of `V02_variant_sets.txt` and `V12_pooled_test_set.txt`: 37,433 = 20,443 + 16,990
@@ -75,8 +75,8 @@ The 40,239 count is computed as follows:
 
 | Figure | Command | Inputs |
 |---|---|---|
-| Figures 1–3 | `python scripts/figures/make_figs_gm.py` | `results/` files of Q1, P1 and P2, A6 and literature recovery |
-| Figure 4 | `python scripts/figures/make_fig4_gm.py` | `results/S15_pooled.tsv`, `results/S15_thresholds.tsv` |
+| Figures 1–3 | `python scripts/figures/make_figs_gm.py` | `results/` files of Q1, P1 and P2, and A6 |
+| Figure 4 | `python scripts/figures/make_fig4_gm.py` | `results/S15_pooled.tsv`, `results/S15_thresholds.tsv`, `results/literature_recovery.txt` |
 | Figure S1 (study design) | `python scripts/figures/make_figS1_design.py` | none |
 
 The figure scripts write to `figures/`. Fonts can differ between systems, so a regenerated figure may not be

@@ -221,7 +221,6 @@ Input lock (md5), before anything is computed
         P/LP given BP4    -4.58%  [-7.84%, -1.31%]  [-9.72%, -0.75%]
 
   3c. Remaining VUS (n=60,776; no labels)
-    MetaSplice >= 0.1  33.1%   >= 0.2  30.0%   >= 0.5  25.1%
     MetaSplice                   PP3  18,475 (30.4%)   BP4  16,099 (26.5%)   neither  26,202 (43.1%)
     SpliceAI raw, first record   PP3  23,508 (38.7%)   BP4  31,179 (51.3%)   neither   6,089 (10.0%)
     SpliceAI raw, all genes      PP3  23,667 (38.9%)   BP4  31,010 (51.0%)   neither   6,099 (10.0%)
